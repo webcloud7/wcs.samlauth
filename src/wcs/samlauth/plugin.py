@@ -85,6 +85,9 @@ class SamlAuthPlugin(BasePlugin):
 
     def remember_identity(self, auth):
         user_id = self._get_user_id(auth)
+        if not user_id:
+            logger.warning("No user id could be determined from the SAML response, login aborted.")
+            return
         userinfo = auth.get_friendlyname_attributes()
         if not userinfo:
             userinfo = auth.get_attributes()

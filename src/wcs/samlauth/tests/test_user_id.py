@@ -2,6 +2,7 @@ from plone import api
 from plone.app.testing import TEST_USER_ID
 from wcs.samlauth.tests import FunctionalTesting
 from wcs.samlauth.tests.user_id_adapters import EmailUserIdGetter
+from wcs.samlauth.tests.user_id_adapters import EmptyUserIdGetter
 from zope.component import getGlobalSiteManager
 import requests
 import transaction
@@ -73,3 +74,12 @@ class TestCustomUserId(UserIdGetterTestMixin, FunctionalTesting):
         self.assertEqual(
             'Test User', api.user.get(userid=SAML_EMAIL).getProperty('fullname'),
             'Expect the properties of the existing user to be updated')
+
+
+class TestEmptyUserId(UserIdGetterTestMixin, FunctionalTesting):
+    user_id_getter = EmptyUserIdGetter
+
+    def test_no_user_and_no_session_without_user_id(self):
+        session, url = self._login_keycloak_test_user()
+        self.assertFalse(session.get('__ac'), 'Expect no plone session')
+        self.assertEqual([], self.saml_user_ids(), 'Expect no user to be created')

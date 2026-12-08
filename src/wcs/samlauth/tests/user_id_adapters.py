@@ -18,3 +18,15 @@ class EmailUserIdGetter:
 
     def get_user_id(self, auth):
         return make_string(auth.get_friendlyname_attributes().get('email'))
+
+
+@implementer(ISAMLUserIdGetter)
+@adapter(ISamlAuthPlugin, IDefaultBrowserLayer)
+class EmptyUserIdGetter:
+
+    def __init__(self, plugin, request):
+        self.plugin = plugin
+        self.request = request
+
+    def get_user_id(self, auth):
+        return None

@@ -27,4 +27,6 @@ class ISAMLUserIdGetter(Interface):
         Compute the user id based on the provided authentication information.
 
         :param auth: OneLogin SAML2 auth response
+        :return: User id (str) used to look up or create the Plone user.
+            An empty value aborts the login.
         """
