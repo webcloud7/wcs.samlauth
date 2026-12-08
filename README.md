@@ -69,6 +69,7 @@ Given the ID of the SAML plugin is "saml":
 - Manually tested with Azure AD as IDP
 - Documentation use azure and keycloak as IDP
 - Configure attribute mapping via ISAMLUserPropertiesMutator adapters.
+- Configure the user id via an ISAMLUserIdGetter adapter (defaults to the NameID).
 - Expose generated api token via redirect url (Potential security risk, only use it if you know what you are doing).
 
 ## Installation
@@ -152,6 +153,56 @@ Any other attributes need to be implemented via custom adapters.
 
 You can register multiple adapters and you can also override the values given
 by the default adapter. Just make sure `_order` attribut on the adapter is higher than 1.
+
+## Custom user id
+
+By default the NameID sent by the IDP is used as plone user id. Depending on the IDP
+and the NameID format this can be an opaque value, e.g. a persistent NameID like `G-0eea865f-...`.
+The user id can be computed differently by providing an `ISAMLUserIdGetter` adapter.
+
+Example, which uses the email attribute as user id:
+
+```
+from my.package.interfaces import IMyPackageLayer
+from wcs.samlauth.interfaces import ISAMLUserIdGetter
+from wcs.samlauth.plugin import ISamlAuthPlugin
+from wcs.samlauth.utils import make_string
+from zope.component import adapter
+from zope.interface import implementer
+
+
+@implementer(ISAMLUserIdGetter)
+@adapter(ISamlAuthPlugin, IMyPackageLayer)
+class EmailUserIdGetter:
+
+    def __init__(self, plugin, request):
+        self.plugin = plugin
+        self.request = request
+
+    def get_user_id(self, auth):
+        return make_string(auth.get_friendlyname_attributes().get("email"))
+```
+
+ZCML:
+
+```
+<adapter factory="EmailUserIdGetter"/>
+```
+
+- The default adapter is registered for `(ISamlAuthPlugin, Interface)`. Register your adapter
+  for the browser layer of your package, so it takes precedence. Registering it for `Interface`
+  can result in a ZCML conflict, use an `overrides.zcml` in this case.
+- SAML attribute values are lists, use `make_string` to get a string.
+- If the adapter returns an empty value, the login is aborted and a warning is logged.
+- The adapter gets the plugin, so multiple saml plugins can compute the user id differently.
+
+**Security:** Only use attributes, which cannot be changed by the user on the IDP.
+The user id is looked up in all user sources of plone. An attribute the user can edit
+(e.g. the email on some IDPs) can be used to log in as an existing plone user,
+including local administrators.
+
+**Existing sites:** Users created with the previous user id are not migrated.
+They get a new plone user on their next login.
 
 # Test
 
