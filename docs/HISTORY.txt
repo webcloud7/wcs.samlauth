@@ -2,7 +2,7 @@ Changelog
 =========
 
 
-1.4.1 (unreleased)
+1.4.1 (2026-12-09)
 ------------------
 
 - Make the Keycloak test port configurable via TEST_KEYCLOAK_PORT (defaults to 8000). [maethu]
