@@ -8,7 +8,7 @@ workflows:
 
 jobs:
   plone62py313:
-    resource_class: medium
+    resource_class: large
     docker:
       - image: webcloud7/plone-test:6.2.3-py313
       - image: webcloud7/keycloak-test:24.0.2
@@ -17,6 +17,7 @@ jobs:
         - KEYCLOAK_ADMIN_PASSWORD: 'admin'
         - KC_HEALTH_ENABLED: 'true'
         - KC_METRICS_ENABLED: 'true'
+        - JAVA_OPTS_KC_HEAP: '-Xms64m -Xmx512m'
 
     environment:
       PIP_FIND_LINKS: /wheelhouse/
