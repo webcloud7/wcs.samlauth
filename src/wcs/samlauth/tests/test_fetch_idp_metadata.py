@@ -1,3 +1,4 @@
+from wcs.samlauth.testing import KEYCLOAK_URL
 from wcs.samlauth.tests import FunctionalTesting
 import json
 import requests
@@ -52,11 +53,11 @@ class TestIdpMetadata(FunctionalTesting):
         code_element = self._find_content(self.browser.contents, '.idp-data code')
         idp_data = json.loads(code_element.text)['idp']
         self.assertEqual(
-            'http://localhost:8000/realms/saml-test',
+            f'{KEYCLOAK_URL}/realms/saml-test',
             idp_data['entityId']
         )
         self.assertEqual(
-            'http://localhost:8000/realms/saml-test/protocol/saml',
+            f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml',
             idp_data['singleSignOnService']['url']
         )
         self.assertEqual(
@@ -64,7 +65,7 @@ class TestIdpMetadata(FunctionalTesting):
             idp_data['singleSignOnService']['binding']
         )
         self.assertEqual(
-            'http://localhost:8000/realms/saml-test/protocol/saml',
+            f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml',
             idp_data['singleLogoutService']['url']
         )
         self.assertEqual(
@@ -88,11 +89,11 @@ class TestIdpMetadata(FunctionalTesting):
         code_element = self._find_content(self.browser.contents, '.idp-data code')
         idp_data = json.loads(code_element.text)['idp']
         self.assertEqual(
-            'http://localhost:8000/realms/saml-test',
+            f'{KEYCLOAK_URL}/realms/saml-test',
             idp_data['entityId']
         )
         self.assertEqual(
-            'http://localhost:8000/realms/saml-test/protocol/saml',
+            f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml',
             idp_data['singleSignOnService']['url']
         )
         self.assertEqual(
@@ -100,7 +101,7 @@ class TestIdpMetadata(FunctionalTesting):
             idp_data['singleSignOnService']['binding']
         )
         self.assertEqual(
-            'http://localhost:8000/realms/saml-test/protocol/saml',
+            f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml',
             idp_data['singleLogoutService']['url']
         )
         self.assertEqual(

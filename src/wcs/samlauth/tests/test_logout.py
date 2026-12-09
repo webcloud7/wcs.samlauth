@@ -1,4 +1,5 @@
 from plone import api
+from wcs.samlauth.testing import KEYCLOAK_URL
 from wcs.samlauth.tests import FunctionalTesting
 import requests
 import transaction
@@ -35,6 +36,6 @@ class TestLogout(FunctionalTesting):
         # Make sure we also don't have a IDP session anymore
         login_form = requests.get(self.plugin.absolute_url() + '/sls')
         self.assertTrue(
-            login_form.url.startswith('http://localhost:8000/realms/saml-test/protocol/saml'),
+            login_form.url.startswith(f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml'),
             'Expect a redirect to keycloak, but got: ' + login_form.url
         )

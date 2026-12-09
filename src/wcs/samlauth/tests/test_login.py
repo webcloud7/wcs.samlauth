@@ -2,6 +2,7 @@ from plone import api
 from plone.app.testing import TEST_USER_ID
 from plone.restapi.setuphandlers import install_pas_plugin as install_api_jwt_plugin
 from Products.PlonePAS.events import UserLoggedInEvent
+from wcs.samlauth.testing import KEYCLOAK_URL
 from wcs.samlauth.tests import FunctionalTesting
 from wcs.samlauth.views import SAML_AUTHN_REQUEST_COOKIE_NAME
 from zope.component import getGlobalSiteManager
@@ -180,7 +181,7 @@ class TestLogin(FunctionalTesting):
         response_login_page = requests.get(prefs_url)
         self.assertEqual(response_login_page.status_code, 200)
         self.assertTrue(
-            response_login_page.url.startswith('http://localhost:8000/realms/saml-test/protocol/saml'),
+            response_login_page.url.startswith(f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml'),
             'Expect a redirect to keycloak, but got: ' + response_login_page.url)
 
     def test_login_via_challange(self):

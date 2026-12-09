@@ -15,6 +15,8 @@ import requests
 
 
 MAX_CONNECTION_RETRIES = 20
+KEYCLOAK_PORT = os.environ.get('TEST_KEYCLOAK_PORT', '8000')
+KEYCLOAK_URL = f'http://localhost:{KEYCLOAK_PORT}'
 LOGGER = logging.getLogger('wcs.samlauth')
 handler = logging.StreamHandler(sys.stdout)
 formatter = logging.Formatter('\n%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -127,7 +129,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
     name = "Keycloak service"
     container_name = 'keycloak_test_samlauth'
     image_name = 'quay.io/keycloak/keycloak:24.0.2'
-    port = '8000:8080'
+    port = f'{KEYCLOAK_PORT}:8080'
     env = {
         'KEYCLOAK_ADMIN': 'admin',
         'KEYCLOAK_ADMIN_PASSWORD': 'admin',
@@ -161,7 +163,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
     def _configure(self):
         # Import realm
         access_token = requests.post(
-            'http://localhost:8000/realms/master/protocol/openid-connect/token',
+            f'{KEYCLOAK_URL}/realms/master/protocol/openid-connect/token',
             data={'username': 'admin',
                   'password': 'admin',
                   'grant_type': 'password',
@@ -174,7 +176,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
         self.admin_session.headers.update({'Content-Type': 'application/json'})
 
         response = self.admin_session.get(
-            'http://localhost:8000/admin/realms/saml-test'
+            f'{KEYCLOAK_URL}/admin/realms/saml-test'
         )
         if response.status_code == 200:
             self._delete_realm()
@@ -189,7 +191,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
             realm_data = realm_data_str.encode('utf-8')
 
         response = self.admin_session.post(
-            'http://localhost:8000/admin/realms',
+            f'{KEYCLOAK_URL}/admin/realms',
             data=realm_data
         )
         assert response.status_code == 201, 'Realm not created'
@@ -197,7 +199,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
     def _delete_realm(self):
         self.admin_session.headers.update({'Content-Type': 'application/json'})
         self.admin_session.delete(
-            'http://localhost:8000/admin/realms/saml-test'
+            f'{KEYCLOAK_URL}/admin/realms/saml-test'
         )
 
     def _wait_for_service(self):
@@ -210,7 +212,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
 
     def _test_connect_service(self):
         try:
-            response = requests.get('http://localhost:8000/health/ready')
+            response = requests.get(f'{KEYCLOAK_URL}/health/ready')
             return response.status_code == 200 and response.json()['status'] == 'UP'
         except requests.exceptions.ConnectionError:
             return False
