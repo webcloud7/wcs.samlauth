@@ -187,7 +187,7 @@ class KeyCloakLayer(BaseDockerServiceLayer):
             realm_data = f.read()
             port = os.environ.get('WSGI_SERVER_PORT', '65035')
             realm_data_str = realm_data.decode('utf-8')
-            realm_data_str.replace('http://localhost:8080/plone', f'http://localhost:{port}/plone')
+            realm_data_str = realm_data_str.replace('http://localhost:65035/plone', f'http://localhost:{port}/plone')
             realm_data = realm_data_str.encode('utf-8')
 
         response = self.admin_session.post(
