@@ -6,6 +6,7 @@ from plone.app.testing import TEST_USER_NAME
 from plone.app.testing import TEST_USER_PASSWORD
 from plone.testing.zope import Browser
 from unittest import TestCase
+from wcs.samlauth.testing import KEYCLOAK_URL
 from wcs.samlauth.testing import SAMLAUTH_FUNCTIONAL_TESTING
 from wcs.samlauth.utils import install_plugin
 from wcs.samlauth.utils import PLUGIN_ID
@@ -22,7 +23,7 @@ class FunctionalTesting(TestCase):
     def setUp(self):
         self.portal = self.layer['portal']
         self.request = self.layer['request']
-        self.idp_metadata_url = 'http://localhost:8000/realms/saml-test/protocol/saml/descriptor'
+        self.idp_metadata_url = f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml/descriptor'
 
         self._create_plugin()
         self.plugin = getattr(self.portal.acl_users, PLUGIN_ID)
@@ -91,7 +92,7 @@ class FunctionalTesting(TestCase):
         if came_from:
             url += '?came_from=' + came_from
         login_form = requests.get(url)
-        assert login_form.url.startswith('http://localhost:8000/realms/saml-test/protocol/saml'), (
+        assert login_form.url.startswith(f'{KEYCLOAK_URL}/realms/saml-test/protocol/saml'), (
             'Expect a redirect to keycloak, but got: ' + login_form.url)
         assert bool(self._find_content(login_form.content, 'form')), 'Expect a form element'
         url_login = self._find_content(login_form.content, 'form').attrs['action']
